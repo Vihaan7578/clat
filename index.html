@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLAT Prep Comprehensive Timetable 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .subject-badge { @apply px-2 py-1 rounded text-xs font-semibold; }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-slate-800 mb-2">CLAT Prep 2026 Master Timetable</h1>
+            <p class="text-slate-600">Consolidated schedule sorted chronologically.</p>
+        </header>
+
+        <!-- Controls -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 sticky top-2 z-20">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-semibold text-slate-700">Filter Month:</label>
+                    <select id="monthFilter" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2">
+                        <option value="all">Show All</option>
+                        <option value="0">January 2026</option>
+                        <option value="1">February 2026</option>
+                        <option value="2">March 2026</option>
+                        <option value="3">April 2026</option>
+                        <option value="4">May 2026</option>
+                        <option value="5">June 2026</option>
+                        <option value="6">July 2026</option>
+                        <option value="7">August 2026</option>
+                        <option value="8">September 2026</option>
+                        <option value="9">October 2026</option>
+                    </select>
+                </div>
+                <button onclick="window.print()" class="text-blue-600 hover:text-blue-800 text-sm font-medium"><i class="fas fa-print mr-1"></i> Print/Save PDF</button>
+            </div>
+            <div class="text-sm font-medium text-slate-500" id="classCounter"></div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-100 text-slate-700 uppercase text-xs font-bold tracking-wider">
+                        <tr>
+                            <th class="p-4 border-b border-slate-200 w-32">Date</th>
+                            <th class="p-4 border-b border-slate-200 w-24">Day</th>
+                            <th class="p-4 border-b border-slate-200 w-32">Time</th>
+                            <th class="p-4 border-b border-slate-200 w-48">Subject</th>
+                            <th class="p-4 border-b border-slate-200">Topic / Subtopic</th>
+                            <th class="p-4 border-b border-slate-200 w-40">Faculty</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Content via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-8 text-center text-xs text-slate-400">
+            <p>Generated based on provided PDF schedules. Please cross-verify with official announcements for any last-minute changes.</p>
+        </div>
+    </div>
+
+<script>
+    // Comprehensive Data Extraction
+    const rawData = [
+        // --- JANUARY ---
+        { date: "2026-01-05", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Who Is A Hindu-Nature And Meaning Of Hindu Law", faculty: "-" },
+        { date: "2026-01-05", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Orientation", faculty: "Ankita Singh" },
+        { date: "2026-01-06", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Marriage Under Hindu Law", faculty: "-" },
+        { date: "2026-01-07", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current affairs", faculty: "Ankita Singh" },
+        { date: "2026-01-08", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Introduction", faculty: "Pramod Yadav" },
+        { date: "2026-01-09", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Orientation to Logical Reasoning", faculty: "Mansi Jain" },
+        { date: "2026-01-09", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Orientation- Alphabetical Theory", faculty: "Amardeep Srivastava" },
+        { date: "2026-01-12", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Divorce Under Hindu Law", faculty: "-" },
+        { date: "2026-01-13", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Maintainence Under Hindu Law", faculty: "-" },
+        { date: "2026-01-14", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Introduction And Meaning", faculty: "Mansi Ma'am" },
+        { date: "2026-01-16", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Orientation to the English section", faculty: "Nikita" },
+        { date: "2026-01-19", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Adoption Under Hindu Law", faculty: "-" },
+        { date: "2026-01-19", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Biology", faculty: "Manu sir" },
+        { date: "2026-01-20", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Succession Under Hindu Law", faculty: "-" },
+        { date: "2026-01-21", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "General Principles Of Liability", faculty: "Mansi Ma'am" },
+        { date: "2026-01-21", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Physics", faculty: "Manu sir" },
+        { date: "2026-01-23", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Dissecting the Argument", faculty: "Mansi Jain" },
+        { date: "2026-01-26", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Hindu Undivided Family-Karta", faculty: "-" },
+        { date: "2026-01-26", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current affairs", faculty: "Ankita Singh" },
+        { date: "2026-01-27", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Muslim Law-Nature And Sources", faculty: "-" },
+        { date: "2026-01-28", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "General Defences", faculty: "Mansi Ma'am" },
+        { date: "2026-01-28", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current affairs", faculty: "Ankita Singh" },
+        { date: "2026-01-29", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Introduction to Reading Comprehension", faculty: "Nikita" },
+        { date: "2026-01-30", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Basic Dimensions of Reading Comprehension", faculty: "Nikita" },
+        { date: "2026-01-30", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Blood Relation 1", faculty: "Amardeep Srivastava" },
+
+        // --- FEBRUARY ---
+        { date: "2026-02-02", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Marriage Under Muslim Law", faculty: "-" },
+        { date: "2026-02-02", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "General Science - Chemistry", faculty: "Manu sir" },
+        { date: "2026-02-03", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Concept Of Talaq", faculty: "-" },
+        { date: "2026-02-04", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Negligence", faculty: "Mansi Ma'am" },
+        { date: "2026-02-04", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Economic Planning in India", faculty: "Manu sir" },
+        { date: "2026-02-05", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Calculation Hacks", faculty: "Pramod Yadav" },
+        { date: "2026-02-06", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Statement and Assumptions", faculty: "Mansi Jain" },
+        { date: "2026-02-06", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Percentage-01", faculty: "Pramod Yadav" },
+        { date: "2026-02-09", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Maintainence Under Muslim Law", faculty: "-" },
+        { date: "2026-02-09", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Indus valley civilisation", faculty: "Ankita Singh" },
+        { date: "2026-02-10", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Mehr Under Muslim Law", faculty: "-" },
+        { date: "2026-02-11", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Trespass", faculty: "Mansi Ma'am" },
+        { date: "2026-02-11", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "current affairs", faculty: "Ankita Singh" },
+        { date: "2026-02-12", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Basic Dimensions of Reading Comprehension 02", faculty: "Nikita" },
+        { date: "2026-02-12", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Blood Relation 2", faculty: "Amardeep Srivastava" },
+        { date: "2026-02-13", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Advanced dimensions of Reading Comprehension", faculty: "Nikita" },
+        { date: "2026-02-13", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Direction and Distance", faculty: "Amardeep Srivastava" },
+        { date: "2026-02-16", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Historical Background", faculty: "-" },
+        { date: "2026-02-16", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Banking System and RBI", faculty: "Manu sir" },
+        { date: "2026-02-17", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Making of Constitution and Sources", faculty: "-" },
+        { date: "2026-02-18", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Nuisance", faculty: "Mansi Ma'am" },
+        { date: "2026-02-18", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Taxation", faculty: "Manu sir" },
+        { date: "2026-02-19", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Percentage-02", faculty: "Pramod Yadav" },
+        { date: "2026-02-20", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Finding Assumptions in Passages", faculty: "Mansi Jain" },
+        { date: "2026-02-20", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Percentage-03", faculty: "Pramod Yadav" },
+        { date: "2026-02-23", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Indian History", faculty: "Ankita Singh" },
+        { date: "2026-02-25", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Vicarious Liability", faculty: "Mansi Ma'am" },
+        { date: "2026-02-25", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current affairs", faculty: "Ankita Singh" },
+        { date: "2026-02-26", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Tone of the passage 01", faculty: "Nikita" },
+        { date: "2026-02-26", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Ranking Arrangement - Comparisons Of Rank", faculty: "Amardeep Srivastava" },
+        { date: "2026-02-27", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Tone of the passage 02", faculty: "Nikita" },
+        { date: "2026-02-27", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Sitting Arrangement 1", faculty: "Amardeep Srivastava" },
+
+        // --- MARCH ---
+        { date: "2026-03-02", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Kinds of Offences and FIR", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-02", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Financial Market", faculty: "Manu sir" },
+        { date: "2026-03-03", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Examination of Witness, Summons and Warrant case", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-04", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Strict And Absolute Liability", faculty: "Mansi Ma'am" },
+        { date: "2026-03-04", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Important Economics related Concepts and terms", faculty: "Manu sir" },
+        { date: "2026-03-05", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Ratio and Proportion-01", faculty: "Pramod Yadav" },
+        { date: "2026-03-06", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Inferences and Conclusion", faculty: "Mansi Jain" },
+        { date: "2026-03-06", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Ratio and Proportion-02", faculty: "Pramod Yadav" },
+        { date: "2026-03-09", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Powers of Magistrate Section 144", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-09", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "current affairs", faculty: "Ankita Singh" },
+        { date: "2026-03-10", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Practice Questions Discussion", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-11", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Legal Remedies, Awards & Remoteness Of Damages", faculty: "Mansi Ma'am" },
+        { date: "2026-03-11", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "advent of British", faculty: "Ankita Singh" },
+        { date: "2026-03-12", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Grounds of Elimination", faculty: "Nikita" },
+        { date: "2026-03-12", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Siiting Arrangement 2", faculty: "Amardeep Srivastava" },
+        { date: "2026-03-13", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Types of Questions asked in RC", faculty: "Nikita" },
+        { date: "2026-03-13", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Sitting Arrangement 3", faculty: "Amardeep Srivastava" },
+        { date: "2026-03-16", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Juvenile Justice Act", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-16", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-03-17", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "POCSO Act", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-18", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Torts Against Person: Assault, Battery", faculty: "Mansi Ma'am" },
+        { date: "2026-03-18", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-03-19", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Ratio and Proportion-03", faculty: "Pramod Yadav" },
+        { date: "2026-03-20", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Strengthening the Argument", faculty: "Mansi Jain" },
+        { date: "2026-03-20", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Basics of Partnership and Practice Question", faculty: "Pramod Yadav" },
+        { date: "2026-03-23", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "POCSO, JJ Act and IPR Practice", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-23", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "current affairs", faculty: "Ankita Singh" },
+        { date: "2026-03-24", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Introduction to IPR Laws", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-25", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Malicious Prosecution And False Imprisonment", faculty: "Mansi Ma'am" },
+        { date: "2026-03-25", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Moderate and the Extremist Era(1885-1920)", faculty: "Ankita Singh" },
+        { date: "2026-03-26", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Practice ser-1 Mixed Bag", faculty: "Nikita" },
+        { date: "2026-03-26", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Syllogism", faculty: "Amardeep Srivastava" },
+        { date: "2026-03-27", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Vocabulary building strategies 01", faculty: "Nikita" },
+        { date: "2026-03-27", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "(Distribution) Puzzles-01", faculty: "Amardeep Srivastava" },
+        { date: "2026-03-30", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Copyright Laws", faculty: "Chakshu Ma'am" },
+        { date: "2026-03-30", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-03-31", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Trademark Laws", faculty: "Chakshu Ma'am" },
+
+        // --- APRIL ---
+        { date: "2026-04-01", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "Defamation and Copyright Trademark", faculty: "Mansi Ma'am" },
+        { date: "2026-04-01", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-04-02", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Profit, Loss and Discount-01", faculty: "Pramod Yadav" },
+        { date: "2026-04-03", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Weakening the Argument", faculty: "Mansi Jain" },
+        { date: "2026-04-03", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Profit, Loss and Discount-02", faculty: "Pramod Yadav" },
+        { date: "2026-04-06", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Patent Laws", faculty: "Chakshu Ma'am" },
+        { date: "2026-04-06", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Modern and extremist era (1885-1920) Part 2", faculty: "Ankita Singh" },
+        { date: "2026-04-07", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Geographical Indications and Industrial Designs Act", faculty: "Chakshu Ma'am" },
+        { date: "2026-04-07", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Introduction to Law of Contracts", faculty: "Renu Ma'am" },
+        { date: "2026-04-08", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 4 (Torts)", topic: "LAW OF TORTS Doubt Session", faculty: "Mansi Ma'am" },
+        { date: "2026-04-08", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Gandhian Era (1920-1947)", faculty: "Ankita Singh" },
+        { date: "2026-04-09", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "How to solve Word Power Made Easy?", faculty: "Nikita" },
+        { date: "2026-04-09", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "(Distribution) Puzzles-02", faculty: "Amardeep Srivastava" },
+        { date: "2026-04-10", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Figures of speech 01", faculty: "Nikita" },
+        { date: "2026-04-10", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Alphabetical Series", faculty: "Amardeep Srivastava" },
+        { date: "2026-04-13", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Practice Questions Discussion", faculty: "Chakshu Ma'am" },
+        { date: "2026-04-13", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-04-15", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Offer and Acceptance", faculty: "Renu Ma'am" },
+        { date: "2026-04-15", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-04-16", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Profit, Loss and Discount-03", faculty: "Pramod Yadav" },
+        { date: "2026-04-17", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Practice Questions Discussion - Thematic Passages", faculty: "Mansi Jain" },
+        { date: "2026-04-17", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Average", faculty: "Pramod Yadav" },
+        { date: "2026-04-20", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Salient Features and Preamble", faculty: "-" },
+        { date: "2026-04-20", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "current affairs", faculty: "Ankita Singh" },
+        { date: "2026-04-21", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Union and it's Territories and Citizenship", faculty: "-" },
+        { date: "2026-04-21", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Valid Consideration and Exceptions", faculty: "Renu Ma'am" },
+        { date: "2026-04-22", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Voidable Contracts", faculty: "Renu Ma'am" },
+        { date: "2026-04-22", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "current affairs", faculty: "Ankita Singh" },
+        { date: "2026-04-23", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Figures of Speech 02", faculty: "Nikita" },
+        { date: "2026-04-23", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Analogy - Classification", faculty: "Amardeep Srivastava" },
+        { date: "2026-04-24", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Practice set-2 Mixed Bag", faculty: "Nikita" },
+        { date: "2026-04-24", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Coding-Decoding 1", faculty: "Amardeep Srivastava" },
+        { date: "2026-04-27", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Fundamental Rights Part-1", faculty: "-" },
+        { date: "2026-04-27", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-04-28", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Fundamental Rights Part-2", faculty: "-" },
+        { date: "2026-04-28", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Void Agreements and Kinds", faculty: "Renu Ma'am" },
+        { date: "2026-04-29", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Special Form of Contracts - 1", faculty: "Renu Ma'am" },
+        { date: "2026-04-29", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-04-30", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Mixture and Alligation", faculty: "Pramod Yadav" },
+
+        // --- MAY ---
+        { date: "2026-05-01", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Strong and Weak Arguments", faculty: "Mansi Jain" },
+        { date: "2026-05-01", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "DI Based on Mixture and Alligation", faculty: "Pramod Yadav" },
+        { date: "2026-05-04", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Fundamental Rights Part - 3", faculty: "-" },
+        { date: "2026-05-04", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Indian Geography - current affairs", faculty: "Ankita Singh" },
+        { date: "2026-05-05", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Fundamental Rights Part-4", faculty: "-" },
+        { date: "2026-05-05", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Special Form of Contracts - II", faculty: "Renu Ma'am" },
+        { date: "2026-05-06", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Privity to Contracts and Frustration of Contracts", faculty: "Renu Ma'am" },
+        { date: "2026-05-06", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "current affairs", faculty: "Ankita Singh" },
+        { date: "2026-05-07", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Title and Source of the Passage", faculty: "Nikita" },
+        { date: "2026-05-07", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Coding-Decoding 2", faculty: "Amardeep Srivastava" },
+        { date: "2026-05-08", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Inference and Conclusion of the Passage", faculty: "Nikita" },
+        { date: "2026-05-08", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Series", faculty: "Amardeep Srivastava" },
+        { date: "2026-05-11", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "DPSP and Fundamental Duties", faculty: "-" },
+        { date: "2026-05-11", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-05-12", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Amendments and Basic Structure", faculty: "-" },
+        { date: "2026-05-12", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Remoteness of Damages and Remedies in Breach of Contract", faculty: "Renu Ma'am" },
+        { date: "2026-05-13", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Introduction to Sale of Goods", faculty: "Renu Ma'am" },
+        { date: "2026-05-13", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-05-14", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Time and Work/pipe and Cistern-01", faculty: "Pramod Yadav" },
+        { date: "2026-05-15", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Statement and Course of Action", faculty: "Mansi Jain" },
+        { date: "2026-05-15", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "DI Based on Time and Work", faculty: "Pramod Yadav" },
+        { date: "2026-05-18", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Parliamentary System and Committees", faculty: "-" },
+        { date: "2026-05-18", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "current affairs", faculty: "Ankita Singh" },
+        { date: "2026-05-19", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Federal System and Centre-state Relations", faculty: "-" },
+        { date: "2026-05-19", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Essentials of Sale", faculty: "Renu Ma'am" },
+        { date: "2026-05-20", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Introduction to Partnership Law", faculty: "Renu Ma'am" },
+        { date: "2026-05-20", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-05-21", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Clock", faculty: "Amardeep Srivastava" },
+        { date: "2026-05-22", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Calendar 1", faculty: "Amardeep Srivastava" },
+        { date: "2026-05-25", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Emergency Provisions", faculty: "-" },
+        { date: "2026-05-25", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-05-26", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Prime Minister and Council of Ministers", faculty: "-" },
+        { date: "2026-05-26", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Dissolution Of Partnership", faculty: "Renu Ma'am" },
+        { date: "2026-05-27", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Practice Session commercial law", faculty: "Renu Ma'am" },
+        { date: "2026-05-27", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-05-28", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Simple Interest", faculty: "Pramod Yadav" },
+        { date: "2026-05-29", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Finding Paradox in Arguments", faculty: "Mansi Jain" },
+        { date: "2026-05-29", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Compound Interest-01", faculty: "Pramod Yadav" },
+
+        // --- JUNE ---
+        { date: "2026-06-01", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Govenor and Chief Minister", faculty: "-" },
+        { date: "2026-06-01", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-06-02", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Supreme Court and Judicial Review", faculty: "-" },
+        { date: "2026-06-02", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "One Shot Revision commercial law", faculty: "Renu Ma'am" },
+        { date: "2026-06-03", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Consumer- definition and rights", faculty: "Renu Ma'am" },
+        { date: "2026-06-03", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-06-04", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Revision of Tones", faculty: "Nikita" },
+        { date: "2026-06-04", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Calendar 2", faculty: "Amardeep Srivastava" },
+        { date: "2026-06-05", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Main Idea and Retrieval based Questions", faculty: "Nikita" },
+        { date: "2026-06-05", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Logical Venn Diagram -Logical Sequence Of Words", faculty: "Amardeep Srivastava" },
+        { date: "2026-06-08", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "High Court and Sub-ordinate Courts", faculty: "-" },
+        { date: "2026-06-08", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-06-09", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Panchayati Raj and Municipalities", faculty: "-" },
+        { date: "2026-06-09", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "CONSUMER PROTECTION ACT: Unfair And Restrictive Trade Practices", faculty: "Renu Ma'am" },
+        { date: "2026-06-10", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Remedies To The Consumers and Consumer Forums", faculty: "Renu Ma'am" },
+        { date: "2026-06-10", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-06-11", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Compound Interest-02", faculty: "Pramod Yadav" },
+        { date: "2026-06-12", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Central Theme and Bold Faced", faculty: "Mansi Jain" },
+        { date: "2026-06-12", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Speed Time and distance, train-01", faculty: "Pramod Yadav" },
+        { date: "2026-06-15", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Union Territories and Special Areas", faculty: "-" },
+        { date: "2026-06-15", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-06-16", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Constitutional Bodies Part-1", faculty: "-" },
+        { date: "2026-06-16", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Consumers Protection Act 2019-1986 Changes", faculty: "Renu Ma'am" },
+        { date: "2026-06-17", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Transfer of Property Act", faculty: "Renu Ma'am" },
+        { date: "2026-06-17", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-06-18", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Important Grammar Rules- Noun", faculty: "Nikita" },
+        { date: "2026-06-18", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Statement & Assumption", faculty: "Amardeep Srivastava" },
+        { date: "2026-06-19", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Important Grammar Rules- Pronoun", faculty: "Nikita" },
+        { date: "2026-06-19", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Statement & Conclusion", faculty: "Amardeep Srivastava" },
+        { date: "2026-06-22", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Constitutional Bodies Part-2", faculty: "-" },
+        { date: "2026-06-22", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-06-23", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Non-Constitutional Bodies Part-1", faculty: "-" },
+        { date: "2026-06-23", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Administrative Law", faculty: "Renu Ma'am" },
+        { date: "2026-06-24", day: "Wednesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning II", topic: "Environmental law", faculty: "Renu Ma'am" },
+        { date: "2026-06-24", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-06-26", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Practice Questions Discussion - Thematic Passages", faculty: "Mansi Jain" },
+        { date: "2026-06-29", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Non-Constitutional Bodies Part-2", faculty: "-" },
+        { date: "2026-06-29", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-06-30", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Landmark Judgements Part - 1", faculty: "-" },
+        { date: "2026-06-30", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning II", topic: "Mtp Act One Shot", faculty: "Renu Ma'am" },
+
+        // --- JULY ---
+        { date: "2026-07-01", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-07-02", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Important Grammar Rules- Verbs", faculty: "Nikita" },
+        { date: "2026-07-02", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Reason And Assertion", faculty: "Amardeep Srivastava" },
+        { date: "2026-07-03", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Important Grammar Rules- Modifiers", faculty: "Nikita" },
+        { date: "2026-07-03", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Statement & Arguement", faculty: "Amardeep Srivastava" },
+        { date: "2026-07-06", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Landmark Judgements Part - 2", faculty: "-" },
+        { date: "2026-07-06", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-07-07", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Doubt Session", faculty: "-" },
+        { date: "2026-07-08", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-07-09", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Speed Time and distance, train-02", faculty: "Pramod Yadav" },
+        { date: "2026-07-10", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Flaw in an Argument", faculty: "Mansi Jain" },
+        { date: "2026-07-10", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Speed Time and distance, train-03", faculty: "Pramod Yadav" },
+        { date: "2026-07-13", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Introduction to Cyber Laws", faculty: "-" },
+        { date: "2026-07-13", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-07-14", day: "Tuesday", time: "7:00 to 8:30 PM", subject: "Legal Reasoning 1", topic: "Cyber Crimes", faculty: "-" },
+        { date: "2026-07-15", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-07-16", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Important Grammar Rules- Parallelism", faculty: "Nikita" },
+        { date: "2026-07-16", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Cube and dice 1", faculty: "Amardeep Srivastava" },
+        { date: "2026-07-17", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Important Grammar Rules Subject Verb agreement", faculty: "Nikita" },
+        { date: "2026-07-17", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Cube and dice 2", faculty: "Amardeep Srivastava" },
+        { date: "2026-07-20", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Basics of Criminal Law", faculty: "Chakshu Ma'am" },
+        { date: "2026-07-20", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-07-21", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "General Exceptions Section 76-106", faculty: "Chakshu Ma'am" },
+        { date: "2026-07-22", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-07-23", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Boat and stream-01", faculty: "Pramod Yadav" },
+        { date: "2026-07-24", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Cause Effect Statements", faculty: "Mansi Jain" },
+        { date: "2026-07-27", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "General Exceptions Section 76-106", faculty: "Chakshu Ma'am" },
+        { date: "2026-07-27", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-07-28", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Criminal Conspiracy and Wrongful Restraint", faculty: "Chakshu Ma'am" },
+        { date: "2026-07-29", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-07-30", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Practice set- 3 Mixed Bag", faculty: "Nikita" },
+        { date: "2026-07-30", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Data Sufficiency", faculty: "Amardeep Srivastava" },
+        { date: "2026-07-31", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Strengthening and Weakening based questions", faculty: "Nikita" },
+        { date: "2026-07-31", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+
+        // --- AUGUST ---
+        { date: "2026-08-03", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Theft, Extortion, Robbery and Dacoity", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-03", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-08-04", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Mischief, Criminal Misappropriation and Breach of Trust", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-05", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-08-06", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Mensuration-01", faculty: "Pramod Yadav" },
+        { date: "2026-08-07", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Parallel Reasoning in Arguments", faculty: "Mansi Jain" },
+        { date: "2026-08-07", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Mensuration-02", faculty: "Pramod Yadav" },
+        { date: "2026-08-10", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Kidnapping and Abduction", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-10", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-08-11", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Difference between Section 299 and 300", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-12", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-08-13", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Revision of Figures of Speech", faculty: "Nikita" },
+        { date: "2026-08-13", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+        { date: "2026-08-14", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Vocabulary in Context based questions", faculty: "Nikita" },
+        { date: "2026-08-14", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+        { date: "2026-08-17", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 1", topic: "Cyber Laws in India", faculty: "-" },
+        { date: "2026-08-17", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Joint Liability Offences and Sexual Offences", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-17", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-08-18", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "Practice Questions Discussion", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-19", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-08-20", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Basic of geometry-01", faculty: "Pramod Yadav" },
+        { date: "2026-08-21", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Practice Questions Discussion - Thematic Passages", faculty: "Mansi Jain" },
+        { date: "2026-08-21", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Basic of geometry-02", faculty: "Pramod Yadav" },
+        { date: "2026-08-24", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "January News (Clat & Ailet)", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-24", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-08-25", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "February News (Clat & Ailet)", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-26", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-08-27", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+        { date: "2026-08-28", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+        { date: "2026-08-31", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "March News (Clat & Ailet)", faculty: "Chakshu Ma'am" },
+        { date: "2026-08-31", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+
+        // --- SEPTEMBER ---
+        { date: "2026-09-01", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "April News (Clat & Ailet)", faculty: "Chakshu Ma'am" },
+        { date: "2026-09-02", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-09-03", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Basic of Permutation and Combination", faculty: "Pramod Yadav" },
+        { date: "2026-09-04", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "Practice Questions Discussion - Thematic Passages", faculty: "Mansi Jain" },
+        { date: "2026-09-04", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Basic of Probability", faculty: "Pramod Yadav" },
+        { date: "2026-09-07", day: "Monday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "May News (Clat & Ailet)", faculty: "Chakshu Ma'am" },
+        { date: "2026-09-07", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-09-08", day: "Tuesday", time: "5:00 to 6:30 PM", subject: "Legal Reasoning 3", topic: "June News (Clat & Ailet)", faculty: "Chakshu Ma'am" },
+        { date: "2026-09-09", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-09-10", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Practice Set-4 Mixed Bag", faculty: "Nikita" },
+        { date: "2026-09-10", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+        { date: "2026-09-11", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Practice set-5 Mixed Bag", faculty: "Nikita" },
+        { date: "2026-09-11", day: "Friday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+        { date: "2026-09-14", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-09-16", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+        { date: "2026-09-17", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "Venn Diagaram", faculty: "Pramod Yadav" },
+        { date: "2026-09-18", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "PYQ Discussion", faculty: "Mansi Jain" },
+        { date: "2026-09-18", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "PYQ-01", faculty: "Pramod Yadav" },
+        { date: "2026-09-21", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-09-23", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-09-24", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Practice set-6 Mixed Bag", faculty: "Nikita" },
+        { date: "2026-09-24", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Analytical Reasoning", topic: "Practice session (miscellaneous puzzle)", faculty: "Amardeep Srivastava" },
+        { date: "2026-09-25", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Revision session", faculty: "Nikita" },
+        { date: "2026-09-28", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 2", topic: "Current Affairs", faculty: "Manu sir" },
+
+        // --- OCTOBER ---
+        { date: "2026-10-01", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "PYQ-02", faculty: "Pramod Yadav" },
+        { date: "2026-10-02", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "PYQ Discussion", faculty: "Mansi Jain" },
+        { date: "2026-10-05", day: "Monday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-10-07", day: "Wednesday", time: "7:00 to 8:30 PM", subject: "GK/Current Affairs 1", topic: "Current Affairs", faculty: "Ankita Singh" },
+        { date: "2026-10-08", day: "Thursday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Revision Session 02", faculty: "Nikita" },
+        { date: "2026-10-09", day: "Friday", time: "5:00 to 6:30 PM", subject: "English Language", topic: "Farewell Fiesta", faculty: "Nikita" },
+        { date: "2026-10-15", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "most important caselets", faculty: "Pramod Yadav" },
+        { date: "2026-10-16", day: "Friday", time: "5:00 to 6:30 PM", subject: "Logical Reasoning", topic: "PYQ Discussion", faculty: "Mansi Jain" },
+        { date: "2026-10-16", day: "Friday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "most important caselets", faculty: "Pramod Yadav" },
+        { date: "2026-10-29", day: "Thursday", time: "7:00 to 8:30 PM", subject: "Quantitative Techniques", topic: "most important caselets", faculty: "Pramod Yadav" }
+    ];
+
+    // Sorting Logic
+    function sortSchedule(data) {
+        return data.sort((a, b) => {
+            const dateA = new Date(a.date);
+            const dateB = new Date(b.date);
+            if (dateA - dateB !== 0) return dateA - dateB;
+            
+            const getHour = (timeStr) => {
+                let hour = parseInt(timeStr.split(':')[0]);
+                if (timeStr.toUpperCase().includes('PM') && hour !== 12) hour += 12;
+                if (timeStr.toUpperCase().includes('AM') && hour === 12) hour = 0;
+                return hour;
+            };
+            return getHour(a.time) - getHour(b.time);
+        });
+    }
+
+    function renderTable(filterMonth = "all") {
+        const sortedData = sortSchedule(rawData);
+        const tbody = document.getElementById('scheduleBody');
+        tbody.innerHTML = '';
+        let count = 0;
+
+        sortedData.forEach(item => {
+            const itemDate = new Date(item.date);
+            const itemMonth = itemDate.getMonth();
+
+            if (filterMonth !== "all" && itemMonth != parseInt(filterMonth)) return;
+
+            count++;
+            const row = document.createElement('tr');
+            row.className = "hover:bg-blue-50 transition-colors";
+            
+            // Format Date
+            const dateOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+            const displayDate = itemDate.toLocaleDateString('en-GB', dateOptions);
+
+            // Styling
+            let subjectClass = "text-slate-800";
+            let bgClass = "";
+            
+            if(item.subject.includes("Legal")) { subjectClass = "text-indigo-700"; bgClass="bg-indigo-50 text-indigo-700 border-indigo-100"; }
+            else if(item.subject.includes("Logical")) { subjectClass = "text-purple-700"; bgClass="bg-purple-50 text-purple-700 border-purple-100"; }
+            else if(item.subject.includes("GK")) { subjectClass = "text-emerald-700"; bgClass="bg-emerald-50 text-emerald-700 border-emerald-100"; }
+            else if(item.subject.includes("English")) { subjectClass = "text-rose-700"; bgClass="bg-rose-50 text-rose-700 border-rose-100"; }
+            else if(item.subject.includes("Quantitative") || item.subject.includes("Analytical")) { subjectClass = "text-amber-700"; bgClass="bg-amber-50 text-amber-700 border-amber-100"; }
+
+            row.innerHTML = `
+                <td class="p-4 whitespace-nowrap font-medium text-slate-600 border-b border-slate-100">${displayDate}</td>
+                <td class="p-4 text-slate-500 border-b border-slate-100">${item.day}</td>
+                <td class="p-4 border-b border-slate-100">
+                    <span class="px-2 py-1 rounded text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">${item.time}</span>
+                </td>
+                <td class="p-4 border-b border-slate-100">
+                    <span class="px-2 py-1 rounded text-xs font-bold border ${bgClass}">${item.subject}</span>
+                </td>
+                <td class="p-4 text-slate-700 border-b border-slate-100">${item.topic}</td>
+                <td class="p-4 text-slate-500 italic border-b border-slate-100">${item.faculty}</td>
+            `;
+            tbody.appendChild(row);
+        });
+        
+        document.getElementById('classCounter').textContent = `Total Classes: ${count}`;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTable();
+        document.getElementById('monthFilter').addEventListener('change', (e) => {
+            renderTable(e.target.value);
+        });
+    });
+</script>
+</body>
+</html>
+
